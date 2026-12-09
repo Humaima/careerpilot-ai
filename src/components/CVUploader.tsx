@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Upload, FileText, CheckCircle, AlertCircle } from "lucide-react";
+import { Upload, FileText, CheckCircle, AlertCircle, LoaderCircle } from "lucide-react";
 import { extractTextFromPDF } from "../services/pdfService";
 
 interface CVUploaderProps {
@@ -14,6 +14,7 @@ export default function CVUploader({
   const [error, setError] = useState("");
   const [fileName, setFileName] = useState("");
   const [success, setSuccess] = useState(false);
+  const [dragging, setDragging] = useState(false);
 
   async function handleFile(file?: File) {
     if (!file) return;
@@ -40,24 +41,51 @@ export default function CVUploader({
   }
 
   return (
-    <div className="w-full rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-      <div className="mb-5">
-        <h2 className="text-xl font-bold text-gray-900">
-          Upload your CV
-        </h2>
-        <p className="mt-1 text-sm text-gray-500">
-          Upload a text-based PDF to generate your AI career profile.
-        </p>
+    <div className="surface w-full p-6 md:p-7">
+      <div className="mb-5 flex items-start gap-3">
+        <span className="bg-ombre flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-lg shadow-blue-500/20">
+          <FileText size={19} />
+        </span>
+        <div>
+          <h2 className="text-lg font-bold text-ink-900">
+            Upload your CV
+          </h2>
+          <p className="mt-0.5 text-sm text-slate-500">
+            Upload a text-based PDF to generate your AI career profile.
+          </p>
+        </div>
       </div>
 
-      <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-indigo-300 bg-indigo-50/50 px-5 py-10 text-center transition hover:bg-indigo-50">
-        <Upload className="mb-3 h-9 w-9 text-indigo-600" />
-
-        <span className="font-semibold text-gray-800">
-          Click to upload your CV
+      <label
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          if (!loading) handleFile(e.dataTransfer.files?.[0]);
+        }}
+        className={`group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed px-5 py-12 text-center transition-all duration-300 ${
+          dragging
+            ? "scale-[1.01] border-blue-500 bg-blue-50/70"
+            : "border-slate-300 bg-ombre-soft hover:border-blue-400"
+        } ${loading ? "pointer-events-none" : ""}`}
+      >
+        <span
+          className={`bg-ombre mb-4 flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-xl shadow-blue-500/30 transition-transform duration-300 ${
+            loading ? "animate-pulse" : "group-hover:-translate-y-1"
+          }`}
+        >
+          {loading ? <LoaderCircle className="h-7 w-7 animate-spin" /> : <Upload className="h-7 w-7" />}
         </span>
 
-        <span className="mt-2 text-xs text-gray-500">
+        <span className="font-semibold text-ink-900">
+          {loading ? "Reading your CV…" : dragging ? "Drop your CV here" : "Click to upload or drag your CV here"}
+        </span>
+
+        <span className="mt-2 text-xs text-slate-500">
           PDF only · Maximum 5 MB · Up to 15 pages
         </span>
 
@@ -73,23 +101,16 @@ export default function CVUploader({
         />
       </label>
 
-      {loading && (
-        <p className="mt-4 text-sm text-indigo-600">
-          Extracting text from your CV...
-        </p>
-      )}
-
       {success && (
-        <div className="mt-4 flex items-center gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-700">
-          <CheckCircle size={18} />
-          <FileText size={18} />
-          <span>{fileName} uploaded and processed successfully.</span>
+        <div className="animate-rise mt-4 flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700 ring-1 ring-emerald-600/10">
+          <CheckCircle size={18} className="shrink-0" />
+          <span><strong>{fileName}</strong> uploaded and processed successfully.</span>
         </div>
       )}
 
       {error && (
-        <div className="mt-4 flex items-center gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          <AlertCircle size={18} />
+        <div role="alert" className="animate-rise mt-4 flex items-center gap-2 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 ring-1 ring-rose-600/10">
+          <AlertCircle size={18} className="shrink-0" />
           {error}
         </div>
       )}

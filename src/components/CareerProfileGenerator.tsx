@@ -1,15 +1,16 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
+  ArrowRight,
   Award,
   BriefcaseBusiness,
   CheckCircle,
+  FileText,
   FolderGit2,
   GraduationCap,
   Heart,
   Sparkles,
   Target,
-  UserRound,
   Wrench,
 } from "lucide-react";
 import { useAuth } from "../AuthContext";
@@ -59,36 +60,38 @@ export default function CareerProfileGenerator({ cvText, fileName }: Props) {
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6">
-        <div>
-          <h3 className="font-semibold">AI career profile</h3>
-          <p className="mt-1 text-sm text-slate-500">
-            {cvText
-              ? "Generate a structured profile from your uploaded CV. It is saved to your account."
-              : profile
-                ? "Upload a new CV above to replace your saved profile."
-                : "Upload your CV above to generate a profile."}
-          </p>
-        </div>
+      <div className="ombre-border">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[calc(1.5rem-1px)] bg-white p-6">
+          <div>
+            <h3 className="text-base font-bold text-ink-900">AI career profile</h3>
+            <p className="mt-1 text-sm text-slate-500">
+              {cvText
+                ? "Generate a structured profile from your uploaded CV. It is saved to your account."
+                : profile
+                  ? "Upload a new CV above to replace your saved profile."
+                  : "Upload your CV above to generate a profile."}
+            </p>
+          </div>
 
-        <PrimaryButton
-          onClick={handleGenerate}
-          disabled={!cvText}
-          loading={loading}
-          icon={<Sparkles size={17} />}
-        >
-          {loading ? "Analyzing your CV…" : "Generate AI profile"}
-        </PrimaryButton>
+          <PrimaryButton
+            onClick={handleGenerate}
+            disabled={!cvText}
+            loading={loading}
+            icon={<Sparkles size={17} />}
+          >
+            {loading ? "Analyzing your CV…" : "Generate AI profile"}
+          </PrimaryButton>
+        </div>
       </div>
 
       <ErrorBox message={error} />
 
       {justSaved && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-700">
+        <div className="animate-rise flex flex-wrap items-center gap-2 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-700 ring-1 ring-emerald-600/10">
           <CheckCircle size={18} />
           Profile saved to your account.
-          <Link to="/recommendations" className="font-semibold underline">
-            See career recommendations →
+          <Link to="/recommendations" className="inline-flex items-center gap-1 font-semibold hover:underline">
+            See career recommendations <ArrowRight size={14} />
           </Link>
         </div>
       )}
@@ -103,92 +106,125 @@ export default function CareerProfileGenerator({ cvText, fileName }: Props) {
 }
 
 function ProfileView({ profile }: { profile: StoredCareerProfile }) {
+  const initials =
+    profile.fullName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase() || "CV";
+
   return (
-    <div className="space-y-6">
-      {/* Summary */}
-      <div className="rounded-2xl bg-gradient-to-r from-indigo-700 to-blue-600 p-6 text-white">
-        <div className="flex items-center gap-2 text-sm text-indigo-100">
-          <UserRound size={17} />
-          Candidate
-          {profile.sourceFileName && (
-            <span className="ml-auto text-xs text-indigo-200">From {profile.sourceFileName}</span>
-          )}
+    <div className="stagger space-y-6">
+      {/* Identity banner */}
+      <div className="bg-ombre-animated relative overflow-hidden rounded-3xl p-7 text-white shadow-xl shadow-blue-500/20">
+        <div className="dot-grid absolute inset-0 opacity-50" aria-hidden="true" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-white/15 font-display text-2xl font-extrabold ring-1 ring-white/30 backdrop-blur">
+            {initials}
+          </div>
+          <div className="min-w-0">
+            <p className="eyebrow text-white/70">Career profile</p>
+            <h2 className="mt-1 text-2xl font-extrabold md:text-3xl">{profile.fullName || "Name not found in CV"}</h2>
+            {profile.sourceFileName && (
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-white/65">
+                <FileText size={13} /> Generated from {profile.sourceFileName}
+              </p>
+            )}
+          </div>
         </div>
-        <h2 className="mt-2 text-2xl font-bold">{profile.fullName || "Name not found in CV"}</h2>
-        <p className="mt-3 text-sm leading-6 text-indigo-100">
+        <p className="relative mt-5 max-w-3xl text-sm leading-6 text-white/85">
           {profile.professionalSummary || "No summary could be generated from the CV."}
         </p>
       </div>
 
-      <Card title="Suggested roles" icon={<Target size={18} />}>
-        <Tags items={profile.suggestedRoles} tone="solid" />
-      </Card>
+      <div className="grid gap-6 lg:grid-cols-5">
+        {/* At a glance */}
+        <div className="space-y-6 lg:sticky lg:top-24 lg:col-span-2 lg:self-start">
+          <Card title="Suggested roles" icon={<Target size={15} />}>
+            <Tags items={profile.suggestedRoles} tone="solid" />
+          </Card>
+          <Card title="Technical skills" icon={<Wrench size={15} />}>
+            <Tags items={profile.technicalSkills} />
+          </Card>
+          <Card title="Soft skills" icon={<Heart size={15} />}>
+            <Tags items={profile.softSkills} tone="green" />
+          </Card>
+          <Card title="Certifications" icon={<Award size={15} />}>
+            <Tags items={profile.certifications} tone="neutral" />
+          </Card>
+          <Card title="Interests" icon={<Sparkles size={15} />}>
+            <Tags items={profile.interests} tone="neutral" />
+          </Card>
+        </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card title="Technical skills" icon={<Wrench size={18} />}>
-          <Tags items={profile.technicalSkills} />
-        </Card>
-        <Card title="Soft skills" icon={<Heart size={18} />}>
-          <Tags items={profile.softSkills} />
-        </Card>
-      </div>
+        {/* Detail timelines */}
+        <div className="space-y-6 lg:col-span-3">
+          <Card title="Experience" icon={<BriefcaseBusiness size={15} />}>
+            <Timeline empty={profile.experience.length === 0}>
+              {profile.experience.map((job, i) => (
+                <TimelineItem
+                  key={i}
+                  title={job.jobTitle || "Role not specified"}
+                  meta={[job.organization, job.duration].filter(Boolean).join(" · ")}
+                  body={job.description}
+                />
+              ))}
+            </Timeline>
+          </Card>
 
-      <Card title="Education" icon={<GraduationCap size={18} />}>
-        <EntryList empty={profile.education.length === 0}>
-          {profile.education.map((edu, i) => (
-            <div key={i}>
-              <p className="font-medium">{edu.degree || "Degree not specified"}</p>
-              <p className="text-sm text-slate-500">
-                {[edu.institution, edu.graduationYear].filter(Boolean).join(" · ")}
-              </p>
-            </div>
-          ))}
-        </EntryList>
-      </Card>
+          <Card title="Education" icon={<GraduationCap size={15} />}>
+            <Timeline empty={profile.education.length === 0}>
+              {profile.education.map((edu, i) => (
+                <TimelineItem
+                  key={i}
+                  title={edu.degree || "Degree not specified"}
+                  meta={[edu.institution, edu.graduationYear].filter(Boolean).join(" · ")}
+                />
+              ))}
+            </Timeline>
+          </Card>
 
-      <Card title="Experience" icon={<BriefcaseBusiness size={18} />}>
-        <EntryList empty={profile.experience.length === 0}>
-          {profile.experience.map((job, i) => (
-            <div key={i}>
-              <p className="font-medium">{job.jobTitle || "Role not specified"}</p>
-              <p className="text-sm text-slate-500">
-                {[job.organization, job.duration].filter(Boolean).join(" · ")}
-              </p>
-              {job.description && <p className="mt-1 text-sm text-slate-600">{job.description}</p>}
-            </div>
-          ))}
-        </EntryList>
-      </Card>
-
-      <Card title="Projects" icon={<FolderGit2 size={18} />}>
-        <EntryList empty={profile.projects.length === 0}>
-          {profile.projects.map((project, i) => (
-            <div key={i}>
-              <p className="font-medium">{project.name || "Untitled project"}</p>
-              {project.description && <p className="mt-1 text-sm text-slate-600">{project.description}</p>}
-              {project.technologies.length > 0 && (
-                <div className="mt-2">
-                  <Tags items={project.technologies} />
-                </div>
-              )}
-            </div>
-          ))}
-        </EntryList>
-      </Card>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card title="Certifications" icon={<Award size={18} />}>
-          <Tags items={profile.certifications} />
-        </Card>
-        <Card title="Interests" icon={<Sparkles size={18} />}>
-          <Tags items={profile.interests} />
-        </Card>
+          <Card title="Projects" icon={<FolderGit2 size={15} />}>
+            {profile.projects.length === 0 ? (
+              <p className="text-sm text-slate-400">Not found in CV.</p>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {profile.projects.map((project, i) => (
+                  <div key={i} className="rounded-2xl border border-slate-100 bg-white/70 p-4 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
+                    <p className="font-semibold text-ink-900">{project.name || "Untitled project"}</p>
+                    {project.description && (
+                      <p className="mt-1 text-sm leading-6 text-slate-600">{project.description}</p>
+                    )}
+                    {project.technologies.length > 0 && (
+                      <div className="mt-3">
+                        <Tags items={project.technologies} />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        </div>
       </div>
     </div>
   );
 }
 
-function EntryList({ empty, children }: { empty: boolean; children: ReactNode }) {
+function Timeline({ empty, children }: { empty: boolean; children: ReactNode }) {
   if (empty) return <p className="text-sm text-slate-400">Not found in CV.</p>;
-  return <div className="space-y-4">{children}</div>;
+  return <ol className="relative space-y-6 border-l-2 border-slate-100 pl-6">{children}</ol>;
+}
+
+function TimelineItem({ title, meta, body }: { title: string; meta?: string; body?: string }) {
+  return (
+    <li className="relative">
+      <span className="bg-ombre absolute -left-[1.95rem] top-1 h-3.5 w-3.5 rounded-full ring-4 ring-white" aria-hidden="true" />
+      <p className="font-semibold text-ink-900">{title}</p>
+      {meta && <p className="text-sm text-slate-500">{meta}</p>}
+      {body && <p className="mt-1.5 text-sm leading-6 text-slate-600">{body}</p>}
+    </li>
+  );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { BriefcaseBusiness, LoaderCircle } from "lucide-react";
+import { BriefcaseBusiness } from "lucide-react";
+import { PrimaryButton, ProgressBar } from "./ui";
 
 interface JobAnalyzerProps {
   onAnalyze: (jobDescription: string) => Promise<void>;
@@ -14,7 +15,8 @@ export default function JobAnalyzer({
   loading,
 }: JobAnalyzerProps) {
   const [description, setDescription] = useState("");
-  const tooShort = description.trim().length < MIN_LENGTH;
+  const length = description.trim().length;
+  const tooShort = length < MIN_LENGTH;
 
   async function handleSubmit() {
     if (tooShort) return;
@@ -22,38 +24,45 @@ export default function JobAnalyzer({
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-xl font-bold">
-        Analyze a Job Description
-      </h2>
-
-      <p className="mt-2 text-sm text-slate-500">
-        Paste a job description to compare it with your career profile.
+    <section className="surface p-6 md:p-7">
+      <label htmlFor="job-description" className="text-base font-bold text-ink-900">
+        Job description
+      </label>
+      <p className="mt-1 text-sm text-slate-500">
+        Paste the full posting, including requirements and responsibilities.
       </p>
 
       <textarea
+        id="job-description"
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         placeholder="Paste the job description here..."
-        rows={8}
+        rows={9}
         maxLength={MAX_LENGTH}
-        className="mt-4 w-full rounded-xl border border-slate-300 p-4 text-sm outline-none focus:border-indigo-500"
+        className="field mt-4 resize-y leading-6"
       />
 
-      <p className="mt-2 text-xs text-slate-500">
-        {description.length}/{MAX_LENGTH} characters
-        {tooShort && description.length > 0 && ` · at least ${MIN_LENGTH} needed for a useful analysis`}
-      </p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+        <div className="w-full max-w-xs">
+          <div className="mb-1.5 flex justify-between text-xs text-slate-500">
+            <span>
+              {tooShort && length > 0
+                ? `${MIN_LENGTH - length} more characters needed`
+                : `${description.length.toLocaleString()} / ${MAX_LENGTH.toLocaleString()} characters`}
+            </span>
+          </div>
+          <ProgressBar value={(Math.min(length, MIN_LENGTH) / MIN_LENGTH) * 100} />
+        </div>
 
-      <button
-        type="button"
-        onClick={handleSubmit}
-        disabled={loading || tooShort}
-        className="mt-4 flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {loading ? <LoaderCircle size={17} className="animate-spin" /> : <BriefcaseBusiness size={17} />}
-        {loading ? "Analyzing..." : "Analyze Job"}
-      </button>
+        <PrimaryButton
+          onClick={handleSubmit}
+          disabled={tooShort}
+          loading={loading}
+          icon={<BriefcaseBusiness size={17} />}
+        >
+          {loading ? "Analyzing..." : "Analyze Job"}
+        </PrimaryButton>
+      </div>
     </section>
   );
 }

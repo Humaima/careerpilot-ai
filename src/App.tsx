@@ -11,6 +11,7 @@ import { CareerDataProvider } from "./CareerDataContext";
 import RecommendationsPage from "./pages/RecommendationsPage";
 import JobAnalyzerPage from "./pages/JobAnalyzerPage";
 import RoadmapPage from "./pages/RoadmapPage";
+import { Page, PageHeader } from "./components/ui";
 
 export default function App() {
   const navigate = useNavigate();
@@ -57,12 +58,19 @@ const handleCVExtracted = (text: string, fileName: string) => {
         <Route
           path="/profile"
           element={
-            <div className="mx-auto max-w-4xl space-y-6 p-5 md:p-8">
+            <Page>
+              <PageHeader
+                eyebrow="Step 1 · Your profile"
+                title="My career"
+                accent="profile"
+                description="Upload your CV and CareerPilot AI turns it into a structured profile that powers every other feature."
+              />
+
               <CVUploader onTextExtracted={handleCVExtracted} />
 
               {cvText && (
-                <details className="rounded-2xl border border-slate-200 bg-white p-6">
-                  <summary className="cursor-pointer font-semibold">Extracted CV text</summary>
+                <details className="surface p-5">
+                  <summary className="cursor-pointer text-sm font-semibold text-slate-600">Extracted CV text</summary>
                   <pre className="mt-4 max-h-96 overflow-auto whitespace-pre-wrap rounded-xl bg-slate-50 p-4 text-xs text-slate-700">
                     {cvText}
                   </pre>
@@ -71,7 +79,7 @@ const handleCVExtracted = (text: string, fileName: string) => {
 
               {/* key resets the generated profile when a new CV is uploaded */}
               <CareerProfileGenerator key={cvText} cvText={cvText} fileName={cvFileName} />
-            </div>
+            </Page>
           }
         />
 

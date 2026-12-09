@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2, CircleDashed, ListChecks, Route, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, CircleDashed, ListChecks, Sparkles } from "lucide-react";
 import { useAuth } from "../AuthContext";
 import { useCareerData } from "../CareerDataContext";
 import { generateCareerRecommendations } from "../services/recommendationService";
@@ -11,8 +11,9 @@ import {
   LoadingState,
   NeedsProfile,
   Page,
+  PageHeader,
   PrimaryButton,
-  ScoreBadge,
+  ScoreRing,
   Tags,
 } from "../components/ui";
 
@@ -43,32 +44,37 @@ export default function RecommendationsPage() {
     }
   }
 
-  if (loadingSaved) return <Page><LoadingState /></Page>;
-  if (!profile) return <Page><NeedsProfile feature="Career recommendations" /></Page>;
+  const header = (
+    <PageHeader
+      eyebrow="Step 2 · Career paths"
+      title="Recommended career"
+      accent="paths"
+      description={
+        <>
+          Based on your saved profile{profile?.fullName ? ` for ${profile.fullName}` : ""}.
+          Scores show how well your profile aligns with each role, not your chance of being hired.
+        </>
+      }
+      action={
+        profile && (
+          <PrimaryButton onClick={handleGenerate} loading={loading} icon={<Sparkles size={17} />}>
+            {loading ? "Finding career paths…" : recommendations ? "Regenerate" : "Generate recommendations"}
+          </PrimaryButton>
+        )
+      }
+    />
+  );
+
+  if (loadingSaved) return <Page>{header}<LoadingState /></Page>;
+  if (!profile) return <Page>{header}<NeedsProfile feature="Career recommendations" /></Page>;
 
   return (
     <Page>
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6">
-        <div>
-          <h2 className="text-xl font-bold">Recommended Career Paths</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Based on your saved profile{profile.fullName ? ` for ${profile.fullName}` : ""}.
-            Scores show profile alignment, not hiring probability.
-          </p>
-        </div>
-
-        <PrimaryButton
-          onClick={handleGenerate}
-          loading={loading}
-          icon={<Sparkles size={17} />}
-        >
-          {loading
-            ? "Finding career paths…"
-            : recommendations ? "Regenerate" : "Generate recommendations"}
-        </PrimaryButton>
-      </div>
+      {header}
 
       <ErrorBox message={error} />
+
+      {loading && !recommendations && <LoadingState text="Gemini is comparing your profile with career paths…" />}
 
       {recommendations && recommendations.length === 0 && (
         <p className="text-sm text-slate-500">
@@ -76,66 +82,71 @@ export default function RecommendationsPage() {
         </p>
       )}
 
-      {recommendations?.map((rec) => (
-        <RecommendationCard key={rec.role} rec={rec} />
+      {recommendations?.map((rec, i) => (
+        <RecommendationCard key={rec.role} rec={rec} rank={i + 1} />
       ))}
     </Page>
   );
 }
 
-function RecommendationCard({ rec }: { rec: CareerRecommendation }) {
+function RecommendationCard({ rec, rank }: { rec: CareerRecommendation; rank: number }) {
   const navigate = useNavigate();
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <h3 className="text-lg font-semibold">{rec.role}</h3>
-        <ScoreBadge score={rec.matchScore} label="profile match" />
-      </div>
-
-      <div className="mt-3 h-2 rounded-full bg-slate-100">
-        <div
-          className="h-2 rounded-full bg-indigo-600"
-          style={{ width: `${Math.round(rec.matchScore)}%` }}
-        />
-      </div>
-
-      <p className="mt-4 text-sm leading-6 text-slate-600">{rec.reason}</p>
-
-      <div className="mt-5 grid gap-5 md:grid-cols-2">
-        <div>
-          <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700">
-            <CheckCircle2 size={14} /> Matching skills
-          </p>
-          <Tags items={rec.matchingSkills} tone="green" emptyText="None listed." />
+    <article className="surface surface-hover overflow-hidden">
+      <div className="flex flex-col gap-6 p-6 md:flex-row md:items-start">
+        {/* Score column */}
+        <div className="flex items-center gap-4 md:w-44 md:flex-col md:items-center md:text-center">
+          <ScoreRing score={rec.matchScore} size={112} label="match" />
+          <span className="eyebrow rounded-full bg-slate-100 px-3 py-1 text-slate-500">#{rank} path</span>
         </div>
-        <div>
-          <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-700">
-            <CircleDashed size={14} /> Skills to develop
-          </p>
-          <Tags items={rec.missingSkills} tone="amber" emptyText="None listed." />
+
+        {/* Details */}
+        <div className="min-w-0 flex-1">
+          <h3 className="text-xl font-bold text-ink-900">{rec.role}</h3>
+          <p className="mt-2 text-sm leading-6 text-slate-600">{rec.reason}</p>
+
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
+            <div>
+              <p className="eyebrow mb-2 flex items-center gap-1.5 text-emerald-700">
+                <CheckCircle2 size={14} /> Matching skills
+              </p>
+              <Tags items={rec.matchingSkills} tone="green" emptyText="None listed." />
+            </div>
+            <div>
+              <p className="eyebrow mb-2 flex items-center gap-1.5 text-amber-700">
+                <CircleDashed size={14} /> Skills to develop
+              </p>
+              <Tags items={rec.missingSkills} tone="amber" emptyText="None listed." />
+            </div>
+          </div>
+
+          {rec.recommendedNextSteps.length > 0 && (
+            <div className="bg-ombre-soft mt-5 rounded-2xl p-4">
+              <p className="eyebrow mb-2 flex items-center gap-1.5 text-ink-800">
+                <ListChecks size={14} /> Next steps
+              </p>
+              <ol className="space-y-1.5 text-sm text-slate-700">
+                {rec.recommendedNextSteps.map((step, i) => (
+                  <li key={i} className="flex gap-2">
+                    <span className="text-ombre font-bold">{i + 1}.</span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
         </div>
       </div>
-
-      {rec.recommendedNextSteps.length > 0 && (
-        <div className="mt-5">
-          <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <ListChecks size={14} /> Next steps
-          </p>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
-            {rec.recommendedNextSteps.map((step, i) => <li key={i}>{step}</li>)}
-          </ul>
-        </div>
-      )}
 
       <button
         type="button"
         onClick={() => navigate(`/roadmap?role=${encodeURIComponent(rec.role)}`)}
-        className="mt-5 flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-800"
+        className="group flex w-full items-center justify-between border-t border-slate-100 bg-slate-50/60 px-6 py-3.5 text-sm font-semibold text-ombre-2 transition hover:bg-blue-50/60"
       >
-        <Route size={16} />
         Build a 30-day roadmap for this role
+        <ArrowRight size={16} className="transition group-hover:translate-x-1" />
       </button>
-    </div>
+    </article>
   );
 }
