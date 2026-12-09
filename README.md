@@ -4,7 +4,10 @@
 
 🔗 **Live app:** [careerpilot-ai-377fe.web.app](https://careerpilot-ai-377fe.web.app)
 
-![CareerPilot AI dashboard](docs/screenshots/dashboard.png)
+<img width="1917" height="970" alt="image" src="https://github.com/user-attachments/assets/d5101953-f95f-4545-9c3b-09209bdf6503" />
+
+<img width="1917" height="970" alt="image" src="https://github.com/user-attachments/assets/a2db4ac1-e5fc-4539-a2a2-e3a60ad47020" />
+
 
 ---
 
