@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:demo": "vite --mode demo",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@google/genai": "^3.8.0",
     "@tailwindcss/vite": "^4.3.5",
     "firebase": "^13.4.0",
     "lucide-react": "^1.88.0",
